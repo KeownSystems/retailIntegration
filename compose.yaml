@@ -1,0 +1,35 @@
+services:
+
+  warehouse-db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: ${WAREHOUSE_DB_NAME}
+      POSTGRES_USER: ${WAREHOUSE_DB_USER}
+      POSTGRES_PASSWORD: ${WAREHOUSE_DB_PASSWORD:?Database password required}
+
+    volumes:
+      - warehouse-data:/var/lib/postgresql/data
+
+    networks:
+      - warehouse-private
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+networks:
+
+  warehouse-private:
+    internal: true
+
+volumes:
+
+  warehouse-data:
+
+  
