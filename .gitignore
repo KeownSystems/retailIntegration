@@ -11,3 +11,6 @@ node_modules/
 dist/
 __pycache__/
 *.pyc
+
+# Database authentication
+infrastructure/mongodb/keyfile

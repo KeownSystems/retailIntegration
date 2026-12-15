@@ -1,5 +1,47 @@
 services:
 
+  retail-db:
+    image: mongo:8.0
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${RETAIL_DB_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${RETAIL_DB_PASSWORD:?Database password required}
+      MONGO_INITDB_DATABASE: ${RETAIL_DB_NAME}
+
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        cp /run/secrets/mongo-keyfile /tmp/mongo-keyfile
+        chown mongodb:mongodb /tmp/mongo-keyfile
+        chmod 400 /tmp/mongo-keyfile
+
+        exec docker-entrypoint.sh mongod \
+          --replSet retail-rs \
+          --keyFile /tmp/mongo-keyfile \
+          --bind_ip_all
+
+    volumes:
+      - retail-data:/data/db
+      - ./infrastructure/mongodb/keyfile:/run/secrets/mongo-keyfile:ro
+
+    networks:
+      - retail-private
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet
+          --username "$${MONGO_INITDB_ROOT_USERNAME}"
+          --password "$${MONGO_INITDB_ROOT_PASSWORD}"
+          --authenticationDatabase admin
+          --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
   warehouse-db:
     image: postgres:17
 
@@ -28,8 +70,11 @@ networks:
   warehouse-private:
     internal: true
 
+  retail-private:
+    internal: true
+
 volumes:
 
   warehouse-data:
 
-  
+  retail-data:
