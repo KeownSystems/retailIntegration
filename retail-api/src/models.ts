@@ -443,3 +443,54 @@ export const InventoryMovement = model(
   inventoryMovementSchema,
   'inventoryMovements',
 );
+
+// Rejected operations
+const rejectedOperationSchema = new Schema(
+  {
+    operationType: requiredText,
+    attemptedBy: requiredText,
+    attemptedAt: timestampWithDefault,
+    entityType: requiredText,
+
+    entityId: {
+      type: String,
+      trim: true,
+    },
+
+    rejectionReason: requiredText,
+
+    errorCode: {
+      type: String,
+      trim: true,
+    },
+
+    requestId: {
+      type: Schema.Types.UUID,
+    },
+
+    requestDetails: {
+      type: Schema.Types.Mixed,
+    },
+  },
+  schemaOptions,
+);
+
+rejectedOperationSchema.index({
+  attemptedBy: 1,
+  attemptedAt: -1,
+});
+
+rejectedOperationSchema.index({
+  operationType: 1,
+  attemptedAt: -1,
+});
+
+rejectedOperationSchema.index({
+  requestId: 1,
+});
+
+export const RejectedOperation = model(
+  'RejectedOperation',
+  rejectedOperationSchema,
+  'rejectedOperations',
+);

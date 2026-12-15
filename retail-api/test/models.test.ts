@@ -1,11 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Inventory, Receipt, receiptBreakdown, Sale, ReplenishmentOrder, InventoryMovement, Return, Product, DamageRecord, Location } from '../src/models.ts';
+import { Inventory, RejectedOperation, Receipt, receiptBreakdown, Sale, ReplenishmentOrder, InventoryMovement, Return, Product, DamageRecord, Location } from '../src/models.ts';
 
 const locationNumber = '003';
 const sku = '125';
-test('nine distinct vendor collections', () => {
-  assert.equal(new Set([Inventory, Receipt, Sale, ReplenishmentOrder, InventoryMovement, Return, Product, DamageRecord, Location].map(m => m.collection.name)).size, 9);
+test('ten distinct vendor collections', () => {
+  const collections = [
+    Inventory,
+    Receipt,
+    Sale,
+    ReplenishmentOrder,
+    InventoryMovement,
+    Return,
+    Product,
+    DamageRecord,
+    Location,
+    RejectedOperation,
+  ];
+
+  const collectionNames = collections.map(
+    collection => collection.collection.name
+  );
+
+  const uniqueCollectionNames = new Set(collectionNames);
+
+  assert.equal(uniqueCollectionNames.size, 10);
 });
 test('returned stock can sell without triggering replenishment', async () => {
   const row = new Inventory({ locationNumber, sku, quantityOnHand: 1, reorderPoint: 3, targetStock: 12, replenishmentEnabled: false });
