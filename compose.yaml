@@ -1,5 +1,35 @@
 services:
 
+  retail-api:
+    build:
+      context: ./retail-api
+
+    environment:
+      PORT: 3000
+      RETAIL_DATABASE_URI: mongodb://${RETAIL_APP_USER:?Username required}:${RETAIL_APP_PASSWORD:?Password required}@retail-db:27017/${RETAIL_DB_NAME}?authSource=${RETAIL_DB_NAME}&replicaSet=retail-rs
+
+    depends_on:
+      retail-db:
+        condition: service_healthy
+
+    networks:
+      - retail-private
+      - integration
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+      
   retail-db:
     image: mongo:8.0
 
@@ -72,6 +102,8 @@ networks:
 
   retail-private:
     internal: true
+
+  integration:
 
 volumes:
 
