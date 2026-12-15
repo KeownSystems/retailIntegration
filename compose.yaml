@@ -59,6 +59,29 @@ services:
       retries: 5
       start_period: 15s
       
+  # Only invoked explicitly for a disposable demo reset.
+  retail-seed:
+    profiles: ["seed"]
+    build:
+      context: ./retail-api
+    networks:
+      - retail-private
+    environment:
+      MONGO_USER: ${RETAIL_DB_USER:?Database user required}
+      MONGO_PASSWORD: ${RETAIL_DB_PASSWORD:?Database password required}
+      MONGO_DATABASE: ${RETAIL_DB_NAME:?Database name required}
+    command:
+      - node
+      - --input-type=module
+      - -e
+      - |
+        const user = encodeURIComponent(process.env.MONGO_USER);
+        const password = encodeURIComponent(process.env.MONGO_PASSWORD);
+        if (process.env.MONGO_DATABASE !== 'storefront') throw Error('Expected storefront');
+        process.env.RETAIL_DATABASE_URI = 'mongodb://' + user + ':' + password +
+          '@retail-db:27017/storefront?authSource=admin&replicaSet=retail-rs';
+        await import('./dist/src/seed.js');
+
   retail-db:
     image: mongo:8.0
 

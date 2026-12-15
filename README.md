@@ -23,7 +23,11 @@ in the two demo databases. It accepts empty tables or a prior demo marked by
 SUNNY-HUT-DEMO-V1 opening movements. Stop other writers first. An unmarked
 Day 1 test record can block the reset. Inspect that data before proceeding.
 Each database commits separately. If the second fails, correct the problem
-and rerun the reset. Only the seed command uses the warehouse administrator.
+and run `python3 demo/seed.py --reset-retail` to replace just the kiosk data.
+Use this recovery option only when the warehouse is already at opening balances.
+The one-off retail-seed container uses MongoDB admin credentials on the private
+retail network and exits after the transaction. The running APIs retain their
+restricted roles. The warehouse reset runs as the PostgreSQL administrator.
 It loads [the approved inventory](docs/seed-data.md) with no cross-system mappings.
 
 The default check is read-only. To run the transaction suite against opening

@@ -90,26 +90,33 @@ for token, data in [("STOCK", stock), ("DESTINATIONS", destinations)]:
     sql = sql.replace("@" + token + "@", json.dumps(data).replace("'", "''"))
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["--reset-demo"]:
+    if sys.argv[1:] not in (["--reset-demo"], ["--reset-retail"]):
         sys.exit("Use python3 demo/seed.py --reset-demo to replace the Sunny Hut demo.")
 
-    def run(service, args, data):
+    compose = ["docker", "compose"]
+    if sys.argv[1] == "--reset-demo":
         subprocess.run(
-            ["docker", "compose", "exec", "-T", service, *args],
+            compose
+            + [
+                "exec",
+                "-T",
+                "warehouse-db",
+                "sh",
+                "-c",
+                'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+            ],
             cwd=root,
-            input=data,
+            input=sql,
             text=True,
             check=True,
         )
+        print("Warehouse opening units:", totals[3], flush=True)
 
-    run(
-        "warehouse-db",
-        [
-            "sh",
-            "-c",
-            'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
-        ],
-        sql,
+    subprocess.run(
+        compose + ["run", "--rm", "--no-deps", "--build", "-T", "retail-seed"],
+        cwd=root,
+        input=retail,
+        text=True,
+        check=True,
     )
-    run("retail-api", ["node", "dist/src/seed.js"], retail)
-    print("Opening units by location (001, 002, 003, 000):", totals)
+    print("Kiosk opening units (001, 002, 003):", totals[:3])
