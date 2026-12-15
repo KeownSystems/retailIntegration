@@ -1,3 +1,4 @@
+import { retail } from './transactions.js';
 import express, { type Request, type Response } from 'express';
 
 import {
@@ -11,6 +12,7 @@ const port = Number(process.env.PORT ?? 3000);
 
 application.disable('x-powered-by');
 application.use(express.json());
+application.use(retail);
 
 async function checkHealth(
   request: Request,

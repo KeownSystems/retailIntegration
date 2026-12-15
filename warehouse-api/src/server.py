@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, Response, status
 
 from .database import is_database_healthy
+from .transactions import router
 
 
 application = FastAPI(
@@ -27,3 +28,5 @@ async def check_health(response: Response) -> dict:
         "database": "connected" if database_healthy else "unavailable",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
+
+application.include_router(router)
