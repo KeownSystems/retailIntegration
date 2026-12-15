@@ -566,3 +566,19 @@ CREATE TABLE audit_events (
             NULLIF(TRIM(entity_id), '') IS NOT NULL
         )
 );
+
+CREATE TABLE rejected_operations (
+    rejection_id BIGINT GENERATED ALWAYS AS IDENTITY,
+    operation_type VARCHAR(64) NOT NULL,
+    attempted_by VARCHAR(64) NOT NULL,
+    attempted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    entity_type VARCHAR(64) NOT NULL,
+    entity_id VARCHAR(128),
+    rejection_reason TEXT NOT NULL,
+    error_code VARCHAR(32),
+    request_id UUID,
+    request_details JSONB,
+
+    CONSTRAINT rejected_operations_primary_key
+        PRIMARY KEY (rejection_id)
+);
